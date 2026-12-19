@@ -1,6 +1,6 @@
 {
   "name": "libvlc-wasm",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Run VLC (libvlc 4) in the browser with WebAssembly, WebCodecs, and JavaScript: plays MKV, AVI, WMV, RealMedia, DVD menus, and more.",
   "type": "module",
   "main": "./src/index.js",

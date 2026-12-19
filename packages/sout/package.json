@@ -1,6 +1,6 @@
 {
   "name": "libvlc-wasm-sout",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The stream-output engine for libvlc-wasm: transcode, remux and record. A larger wasm, installed only when you need it.",
   "type": "module",
   "main": "./index.js",
