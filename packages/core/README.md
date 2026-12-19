@@ -1,10 +1,8 @@
 # libvlc-wasm
 
-VLC 4's playback engine (libvlc) compiled to WebAssembly. It plays the formats browsers
-can't — RealMedia, WMV/WMA, DivX/Xvid AVIs, DVD VOBs, MPEG-TS with AC-3/DTS, FLV,
-QuickTime oddities, Bink/Smacker/RoQ game video, TrueHD/MLP, Musepack/APE/TTA,
-tracker modules, chiptunes, MIDI, MKV with ASS subtitles — through VLC's own demuxers,
-clock, audio pipeline and subtitle renderer, drawing to a `<canvas>`.
+**Run VLC in the browser with WebAssembly.** VLC 4's playback engine (`libvlc`) compiled to WebAssembly as a JavaScript/TypeScript SDK (plus a drop-in `<vlc-player>` web component). Play MKV, AVI, WMV, RealMedia/RMVB, DivX/Xvid, FLV, DVD/Blu-ray ISOs & VOBs, MPEG-TS with AC-3/DTS, QuickTime/ProRes, Bink/Smacker/RoQ game video, TrueHD/MLP, Musepack/APE/TTA, tracker modules, chiptunes, MIDI, and MKV with ASS/SSA subtitles — through VLC's own demuxers, clock, audio pipeline, and subtitle renderer (`libass`), with WebGL2 rendering and WebCodecs hardware-accelerated decoding (falling back to FFmpeg/dav1d).
+
+Live demo, docs, and data: [player demo](https://libvlc.lucasgelfond.online) · [supported formats](https://libvlc.lucasgelfond.online/formats) · [benchmarks](https://libvlc.lucasgelfond.online/benchmarks) · [comparisons](https://libvlc.lucasgelfond.online/compare) · [FAQ](https://libvlc.lucasgelfond.online/faq).
 
 ```js
 import { createVLC } from 'libvlc-wasm';
@@ -14,6 +12,23 @@ const player = await vlc.createPlayer({ canvas: document.querySelector('canvas')
 
 input.onchange = () => player.open(input.files[0]);   // File, Blob, bytes or URL
 player.on('timeupdate', (t) => (time.textContent = t.toFixed(1)));
+```
+
+Or drop in the `<vlc-player>` custom element (works in vanilla HTML, React, Svelte, and Vue):
+
+```html
+<script type="module">import 'libvlc-wasm/element';</script>
+<vlc-player src="old-trailer.rm" controls autoplay></vlc-player>
+```
+
+Node.js probing & thumbnailing (ffprobe-style metadata, no playback):
+
+```js
+import { createVLC } from 'libvlc-wasm/node';
+const vlc = await createVLC();
+const info = await vlc.probe('movie.mkv');
+const { jpeg } = await vlc.thumbnail('movie.mkv', { time: 5 });
+await vlc.destroy();
 ```
 
 ## Serving: cross-origin isolation is required

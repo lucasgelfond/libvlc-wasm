@@ -308,7 +308,7 @@ export class Session {
 
 	destroy() {
 		this.#destroyed = true;
-		cancelAnimationFrame(this.#raf);
+		if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.#raf);
 		clearInterval(this.#loadedTimer);
 		this.vlc?.destroy();
 	}

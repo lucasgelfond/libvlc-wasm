@@ -1,7 +1,7 @@
 {
   "name": "libvlc-wasm",
   "version": "0.2.0",
-  "description": "VLC's playback engine (libvlc 4) compiled to WebAssembly: plays the formats browsers can't.",
+  "description": "Run VLC (libvlc 4) in the browser with WebAssembly, WebCodecs, and JavaScript: plays MKV, AVI, WMV, RealMedia, DVD menus, and more.",
   "type": "module",
   "main": "./src/index.js",
   "module": "./src/index.js",
@@ -44,12 +44,26 @@
   "keywords": [
     "vlc",
     "libvlc",
+    "vlc-js",
     "wasm",
     "webassembly",
+    "webcodecs",
     "video",
+    "video-player",
+    "media-player",
     "player",
+    "browser",
+    "javascript",
     "codec",
-    "emscripten"
+    "mkv",
+    "avi",
+    "wmv",
+    "dvd",
+    "subtitles",
+    "libass",
+    "emscripten",
+    "ffmpeg",
+    "web-component"
   ],
   "engines": {
     "node": ">=20"
@@ -59,7 +73,7 @@
     "url": "git+https://github.com/lucasgelfond/libvlc-wasm.git",
     "directory": "packages/core"
   },
-  "homepage": "https://github.com/lucasgelfond/libvlc-wasm#readme",
+  "homepage": "https://libvlc.lucasgelfond.online",
   "bugs": {
     "url": "https://github.com/lucasgelfond/libvlc-wasm/issues"
   }

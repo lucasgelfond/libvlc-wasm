@@ -2,6 +2,7 @@
 	import * as Tabs from '$lib/components/ui/tabs';
 	import { SPEED, SPEED_TOOLS, codecOf } from '$lib/benchmarks';
 	import SiteHeader from '$lib/components/SiteHeader.svelte';
+	import SeoHead from '$lib/components/SeoHead.svelte';
 
 	let threads = $state('1');
 	// A click moves focus to the tab; the focus ring then flashed on every switch.
@@ -18,10 +19,21 @@
 
 </script>
 
-<svelte:head><title>Benchmarks · libvlc-wasm</title></svelte:head>
+<SeoHead
+	title="Benchmarks · libvlc-wasm WebCodecs & software decode speed"
+	description="Decode speed benchmarks (fps) for libvlc-wasm with WebCodecs hardware decoding and software WebAssembly decoding vs ffmpeg.wasm, native VLC 3, and FFmpeg across H.264, HEVC, AV1, VP9, MPEG-2, and legacy codecs."
+	path="/benchmarks"
+/>
 
 <main class="mx-auto flex min-h-svh max-w-[1400px] flex-col gap-10 px-4 py-4 sm:px-6">
 	<SiteHeader />
+
+	<section class="flex max-w-4xl flex-col gap-2">
+		<h1 class="font-display text-3xl font-semibold tracking-tight">Decode speed benchmarks</h1>
+		<p class="text-muted-foreground text-sm leading-relaxed">
+			Measured frames per second across 1-thread and 4-thread runs on {SPEED.machine.cpu} ({SPEED.browser}), comparing <strong>libvlc-wasm</strong> with WebCodecs hardware acceleration and software decoding against <code>ffmpeg.wasm</code>, native VLC 3, and FFmpeg.
+		</p>
+	</section>
 
 	<section class="flex flex-col gap-4">
 		<div class="flex flex-wrap items-end justify-between gap-3">
@@ -66,6 +78,10 @@
 				</tbody>
 			</table>
 		</div>
+		<p class="text-muted-foreground text-xs">
+			Comparing <code>libvlc-wasm</code> against <code>ffmpeg.wasm</code>, <code>vlc.js</code>, <code>libav.js</code>, <code>web-demuxer</code>, <code>mediabunny</code>, or <code>hls.js</code>?
+			<a href="/compare" class="text-foreground underline underline-offset-2">See the full comparison →</a>
+		</p>
 	</section>
 
 

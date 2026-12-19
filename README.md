@@ -1,16 +1,36 @@
 # libvlc-wasm
 
-libvlc-wasm compiles VLC 4's engine to WebAssembly and offers it as a JavaScript SDK. The package, in doing so, lets developers play media files that browsers [cannot handle natively](https://libvlc.lucasgelfond.online/formats). This includes some wacky stuff like playing DVD menus in the browser:
+**Run VLC in the browser with WebAssembly.** `libvlc-wasm` compiles VLC 4's playback engine (`libvlc`) to WebAssembly and offers it as a JavaScript/TypeScript SDK (plus a drop-in `<vlc-player>` web component). Play MKV, AVI, WMV, RealMedia/RMVB, FLV, MPEG-TS, ProRes, chiptunes, and even clickable DVD/Blu-ray ISO menus — formats that HTML5 `<video>` [cannot handle natively](https://libvlc.lucasgelfond.online/formats) — directly in the browser with no extension or server transcoding:
 
 ![A DVD's menus, clicked through in the browser](docs/demo.gif)
 
-It handles a pretty baffling number of formats and is quite performant, making use of fast web technologies like WebGL for the video player and WebCodecs for native-speed decoding. It does not load whole videos into memory, but rather uses file seeks; memory use stays flat with large files. It's very fast; it can play native-codec supported files through at >600fps on my Mac, and even the slowest cases are several multiples better than realtime. It's also much more performant than simply transcoding something with ffmpeg.wasm and playing it in the browser.
+It pairs VLC's demuxers, clock, audio pipeline, and subtitle renderer (`libass`/FreeType) with WebGL2 rendering, Web Audio, and **WebCodecs** hardware-accelerated decoding (falling back seamlessly to FFmpeg/dav1d). Files are never loaded whole into memory — local `File`s and HTTP URLs use on-demand seeks / range requests so memory stays flat on multi-GB videos. It decodes native-codec streams at >600 fps on my M5 MacBook Pro, stays several multiples ahead of realtime on legacy software-decoded codecs, and avoids the transcode-then-play overhead of `ffmpeg.wasm`.
 
 ## Comparisons to other work
 
-libvlc-wasm exceeds native VLC 3 compatibility and is near parity with VLC 4. See full compatibility [on the site](https://libvlc.lucasgelfond.online/formats). You can also see its [pass rate on test suites](https://libvlc.lucasgelfond.online/tests) and [speed benchmarks](https://libvlc.lucasgelfond.online/benchmarks).
+`libvlc-wasm` exceeds native VLC 3 compatibility on our curated test corpus (86/94 full passes; 89/94 playable in Chromium, WebKit, and Firefox) and is near parity with VLC 4. See the full [format compatibility matrix](https://libvlc.lucasgelfond.online/formats), [FFmpeg FATE & test coverage](https://libvlc.lucasgelfond.online/tests), [speed benchmarks](https://libvlc.lucasgelfond.online/benchmarks), and [side-by-side comparisons](https://libvlc.lucasgelfond.online/compare) vs. `ffmpeg.wasm`, `vlc.js`, `libav.js`, `web-demuxer`, `mediabunny`, `ogv.js`, `jsmpeg`, and `hls.js`.
 
-There's some [prior](https://code.videolan.org/jbk/vlc.js) [art](https://github.com/addyosmani/vlc.js) [here](https://github.com/Krowemoh/vlc.js) but most efforts at "VLC in the browser" use an older, prebuilt WASM bundle. Inspired by [ffmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm), which I co-maintain, libvlc-wasm includes the tooling to easily rebuild from source on top of VLC source code. This package also includes a pretty extensive testing harness that makes it easy to make changes or bump the source commit without lots of manual checks.
+There's prior art for `vlc.js` / VLC in the browser ([jbk/vlc.js](https://code.videolan.org/jbk/vlc.js), [addyosmani/vlc.js](https://github.com/addyosmani/vlc.js), [Krowemoh/vlc.js](https://github.com/Krowemoh/vlc.js), [webvlc](https://github.com/addyosmani/webvlc)), most of which use an older, prebuilt WASM bundle. Inspired by [ffmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm), which I co-maintain, `libvlc-wasm` includes the tooling to rebuild from VLC source code plus an automated testing harness so bumping commits or changing patches doesn't require lots of manual checks.
+
+- **vs. `ffmpeg.wasm`**: `ffmpeg.wasm` runs the FFmpeg CLI to transcode files before `<video>` can play them. `libvlc-wasm` plays media directly in-page with A/V sync and styled subtitles (~42 ms to first frame in our showdown benchmark vs. waiting for a transcode). Need browser video transcoding or remuxing? Install the optional [`libvlc-wasm-sout`](https://www.npmjs.com/package/libvlc-wasm-sout) package.
+- **vs. `hls.js` / Shaka / `dash.js`**: MSE players only decode codecs the browser natively supports. `libvlc-wasm` plays legacy and obscure codecs in WebAssembly while still using WebCodecs when the browser can hardware-decode them.
+
+## Supported formats
+
+Interactive matrix comparing Chrome, Safari, Firefox, VLC 3, VLC 4, `ffmpeg.wasm`, and `vlc.js`: **[libvlc.lucasgelfond.online/formats](https://libvlc.lucasgelfond.online/formats)**.
+
+Verified playback highlights from our test corpus (86/94 samples passing full video, audio, and subtitle checks):
+
+- **Modern & everyday**: MP4 (H.264, HEVC, AV1, Dolby Vision), WebM (VP8, VP9, AV1), MKV (H.264), QuickTime (ProRes), AVI (MPEG-4), MP3, AAC (`.m4a`), FLAC, WAV, Ogg Vorbis, Opus
+- **RealMedia**: RealVideo 2/3/G2, RealMedia VBR (`.rmvb`), RealAudio (Cook, SIPR, 28.8), RealVideo 2 in Matroska
+- **Windows Media**: WMV7, WMV8, VC-1 (WMV9), MS-MPEG4 v3, WMA Voice, WMA Lossless, Windows Media Screen
+- **AVI-era & QuickTime/3GP**: MS-MPEG4 v1, Cinepak, Indeo 3/4/5, Motion JPEG, On2 VP5/VP6, Sorenson Video 1/3, DVCPRO HD, H.263 + AMR, 3GP, QDesign Music, IMA ADPCM, MACE *(clean Xvid/DivX AVIs also play; two truncated, index-less fixtures fail VLC's AVI demuxer)*
+- **MPEG & Flash**: MPEG-1, interlaced MPEG-2, DVD video (VOB), DTS in MPEG-TS, Flash Video (FLV H.264/VP6), Nellymoser
+- **Discs & DRM**: DVD-Video (`.iso` / `VIDEO_TS` folders with interactive menus; unencrypted only, or build with `WITH_DVDCSS=1`), Blu-ray (`.iso`), ClearKey DRM (MP4 CENC)
+- **Surround & rare audio**: Dolby Digital (AC-3), E-AC-3, DTS-ES, Dolby TrueHD, MLP, Musepack (SV7/SV8), True Audio (TTA), AMR
+- **Subtitles & captions**: ASS/SSA (styled via `libass`), DVD subtitles (VOB), Matroska with VobSub, EIA-608 closed captions, SRT, WebVTT
+- **Game & oddball video**: Smacker, Bink, id RoQ, Autodesk FLIC/FLC, NuppelVideo, PlayStation STR
+- **Chiptunes, trackers & MIDI**: SNES SPC, NES Sound Format (NSF), Sega Genesis VGM, C64 SID, MIDI (`.mid` with SoundFont), MOD, XM, S3M, IT
 
 ## A note on LLMs
 
@@ -83,6 +103,35 @@ Note that in any case, pages must be cross-origin isolated so that they can use 
 Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
+
+**Node.js (probing & thumbnails)**
+
+```js
+import { createVLC } from 'libvlc-wasm/node';
+
+const vlc = await createVLC();
+const info = await vlc.probe('video.mkv');               // ffprobe-style metadata & tracks
+const { jpeg } = await vlc.thumbnail('video.mkv', { time: 5 });
+await vlc.destroy();
+```
+
+**Transcoding & remuxing (`libvlc-wasm-sout`)**
+
+```js
+import { createVLC } from 'libvlc-wasm';
+import sout from 'libvlc-wasm-sout';
+
+const vlc = await createVLC({ engine: sout });
+const mp4 = await vlc.transcode(mkvFile, { to: 'mp4', remux: true });
+```
+
+## Quick FAQ
+
+- **Is this a VLC browser extension?** No — it's pure WebAssembly + JavaScript that runs inside any cross-origin isolated web page, with nothing to install.
+- **Why are `COOP`/`COEP` headers required?** VLC uses pthreads backed by `SharedArrayBuffer`, which browsers only enable when `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` are set.
+- **Can I use it in React, Svelte, or vanilla HTML?** Yes — use the `<vlc-player>` custom element (`libvlc-wasm/element`) or `createVLC()` directly.
+
+More answers: **[libvlc.lucasgelfond.online/faq](https://libvlc.lucasgelfond.online/faq)**.
 
 ## Building from source
 

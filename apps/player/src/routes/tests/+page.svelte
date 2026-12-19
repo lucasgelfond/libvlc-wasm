@@ -2,6 +2,7 @@
 	import * as Select from '$lib/components/ui/select';
 	import SuiteView from '$lib/components/SuiteView.svelte';
 	import SiteHeader from '$lib/components/SiteHeader.svelte';
+	import SeoHead from '$lib/components/SeoHead.svelte';
 	import { SUITES } from '$lib/suites';
 	import RiArrowLeftSLine from 'remixicon-svelte/icons/arrow-left-s-line';
 	import RiArrowRightSLine from 'remixicon-svelte/icons/arrow-right-s-line';
@@ -18,10 +19,21 @@
 	const arrow = 'border-border bg-card hover:bg-muted grid size-9 shrink-0 place-items-center rounded-lg border transition-colors';
 </script>
 
-<svelte:head><title>Test coverage · libvlc-wasm</title></svelte:head>
+<SeoHead
+	title="Test coverage · libvlc-wasm (FFmpeg FATE & codec suites)"
+	description="Automated codec and container test coverage for libvlc-wasm across FFmpeg FATE samples and additional multimedia test suites, compared with native VLC 3, VLC 4, and FFmpeg."
+	path="/tests"
+/>
 
 <main class="mx-auto flex min-h-svh max-w-[1400px] flex-col gap-8 px-4 py-4 sm:px-6">
 	<SiteHeader />
+
+	<section class="flex max-w-4xl flex-col gap-2">
+		<h1 class="font-display text-3xl font-semibold tracking-tight">Test coverage</h1>
+		<p class="text-muted-foreground text-sm leading-relaxed">
+			Pass rates for <strong>libvlc-wasm</strong> across FFmpeg's FATE conformance suite and additional media corpora, measured automatically against native FFmpeg, VLC 3, and VLC 4.
+		</p>
+	</section>
 
 	<section class="flex flex-col gap-4 pb-16">
 		<div class="flex items-center gap-2">
