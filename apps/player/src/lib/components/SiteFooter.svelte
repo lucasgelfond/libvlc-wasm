@@ -2,10 +2,6 @@
 	import { page } from '$app/state';
 
 	const INTERNAL: [href: string, label: string][] = [
-		['/', 'Demo'],
-		['/formats', 'Supported formats'],
-		['/benchmarks', 'Benchmarks'],
-		['/tests', 'Test coverage'],
 		['/compare', 'Compare'],
 		['/faq', 'FAQ']
 	];
@@ -24,7 +20,6 @@
 			<a href="https://github.com/lucasgelfond/libvlc-wasm" target="_blank" rel="noreferrer" class={linkCls}>GitHub</a>
 			<a href="https://www.npmjs.com/package/libvlc-wasm" target="_blank" rel="noreferrer" class={linkCls}>npm</a>
 			<a href="https://www.npmjs.com/package/libvlc-wasm-sout" target="_blank" rel="noreferrer" class={linkCls}>libvlc-wasm-sout</a>
-			<a href="https://lucasgelfond.online" target="_blank" rel="noreferrer" class={linkCls}>Lucas Gelfond</a>
 		</div>
 	</div>
 </footer>
