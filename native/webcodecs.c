@@ -134,8 +134,16 @@ EMSCRIPTEN_KEEPALIVE void wv_wc_push(decoder_sys_t *sys, uint32_t gen, uint8_t *
         [WV_LAYOUT_RGBX] = 1, [WV_LAYOUT_BGRX] = 1,
     };
     vlc_mutex_lock(&sys->lock);
-    if (gen != sys->gen || sys->queued == MAX_QUEUED ||
-        format < 0 || format >= WV_LAYOUT_COUNT) {
+    if (gen != sys->gen) {
+        vlc_mutex_unlock(&sys->lock);
+        free(data);
+        return;
+    }
+    if (sys->inflight > 0)
+        sys->inflight--;
+    if (sys->queued == MAX_QUEUED || format < 0 || format >= WV_LAYOUT_COUNT) {
+        /* Wake Decode() if it was waiting on inflight backpressure. */
+        vlc_cond_broadcast(&sys->wait);
         vlc_mutex_unlock(&sys->lock);
         free(data);
         return;
@@ -146,8 +154,6 @@ EMSCRIPTEN_KEEPALIVE void wv_wc_push(decoder_sys_t *sys, uint32_t gen, uint8_t *
         .planes = planes[format], .offset = { o0, o1, o2 }, .stride = { s0, s1, s2 },
         .ts = (int64_t)ts, .colour = colour,
     };
-    if (sys->inflight > 0)
-        sys->inflight--;
     if (sys->stats != NULL)
         count_output(sys);
     vlc_cond_broadcast(&sys->wait);

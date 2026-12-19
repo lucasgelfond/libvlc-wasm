@@ -204,7 +204,14 @@ export class Player extends Emitter {
     if (decryptionKey != null && !/^[0-9a-f]{32}$/i.test(decryptionKey)) {
       throw new Error('open(): decryptionKey must be 32 hex digits (a 128-bit ClearKey/CENC key)');
     }
+    const openGen = (this._openGen = (this._openGen ?? 0) + 1);
     const mrl = await this.vlc._mount(source, opts.name);
+    // If another open() started while this source was mounting/fetching, drop
+    // the stale mount instead of overwriting the newer playback.
+    if (openGen !== this._openGen) {
+      this.vlc._unmount(mrl);
+      return this;
+    }
     const previous = this._mrls;
     this._mrls = [mrl];
     const media = [...options];
@@ -236,6 +243,7 @@ export class Player extends Emitter {
     this._retry = media.some((o) => /^:?(demux|sout)=/.test(o)) ? null : { mrl, media, autoplay };
     await this._call('open', { s: [mrl, media.join('\n')] });
     for (const m of previous) this.vlc._unmount(m);
+    if (openGen !== this._openGen) return this;
     if (autoplay) await this.play();
     if (subtitles) await this.addSubtitles(subtitles);
     return this;

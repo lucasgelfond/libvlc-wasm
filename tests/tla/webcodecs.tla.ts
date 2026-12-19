@@ -113,13 +113,11 @@ export const jsPushFrame = () => {
   jsPendingDecode = pendingGens.length;
   if (jsClosing) return;
   if (cFreed) { jsCallbacksAfterFree = true; return; }
-  // Mirrors native/webcodecs.c wv_wc_push():
-  if (g !== cGen || cQueued === MAX_QUEUED) {
-    // Dropped without decrementing cInflight!
-    return;
-  }
-  cQueued += 1;
+  // Mirrors fixed native/webcodecs.c wv_wc_push():
+  if (g !== cGen) return;
   if (cInflight > 0) cInflight -= 1;
+  if (cQueued === MAX_QUEUED) return;
+  cQueued += 1;
 };
 
 export const cOutputReady = () => {
