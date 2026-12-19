@@ -46,7 +46,7 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter({ fallback: 'index.html' })
+			adapter: adapter({ fallback: '404.html' })
 		})
 	],
 	// The Emscripten output has to stay next to libvlc.wasm and spawn itself

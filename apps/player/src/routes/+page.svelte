@@ -11,6 +11,7 @@
 	import SiteTabs from '$lib/components/SiteTabs.svelte';
 	import SampleMenu from '$lib/components/SampleMenu.svelte';
 	import About from '$lib/components/About.svelte';
+	import SeoHead from '$lib/components/SeoHead.svelte';
 	import cone from '$lib/assets/cone.svg';
 	import { Session, formatTime } from '$lib/session.svelte';
 	import { SAMPLES, loadSample, type Sample } from '$lib/samples';
@@ -180,7 +181,33 @@
 	}
 </script>
 
-<svelte:head><title>{session.name ? `${session.name} · libvlc-wasm` : 'libvlc-wasm'}</title></svelte:head>
+<SeoHead
+	title={session.name ? `${session.name} · libvlc-wasm` : 'libvlc-wasm — VLC in the browser with WebAssembly & WebCodecs'}
+	description="Run VLC 4 (libvlc) in the browser with WebAssembly, WebGL2, Web Audio, and WebCodecs. Play MKV, AVI, WMV, RealMedia/RMVB, FLV, MPEG-TS, ProRes, chiptunes, ASS subtitles, and DVD/Blu-ray ISO menus in JavaScript with no upload or transcoding."
+	path="/"
+	jsonLd={[
+		{
+			'@context': 'https://schema.org',
+			'@type': 'SoftwareApplication',
+			name: 'libvlc-wasm',
+			applicationCategory: 'MultimediaApplication',
+			operatingSystem: 'Web browser',
+			url: 'https://libvlc.lucasgelfond.online/',
+			description: 'VLC 4 (libvlc) compiled to WebAssembly as a JavaScript/TypeScript SDK and <vlc-player> web component with WebCodecs hardware decoding.',
+			offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+			author: { '@type': 'Person', name: 'Lucas Gelfond', url: 'https://lucasgelfond.online' }
+		},
+		{
+			'@context': 'https://schema.org',
+			'@type': 'SoftwareSourceCode',
+			name: 'libvlc-wasm',
+			codeRepository: 'https://github.com/lucasgelfond/libvlc-wasm',
+			programmingLanguage: ['JavaScript', 'TypeScript', 'C', 'WebAssembly'],
+			license: 'https://opensource.org/licenses/MIT',
+			url: 'https://www.npmjs.com/package/libvlc-wasm'
+		}
+	]}
+/>
 
 <svelte:window
 	onkeydown={onKey}

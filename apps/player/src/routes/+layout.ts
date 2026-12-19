@@ -1,3 +1,4 @@
-// VLC runs in the browser only: render on the client, serve as a static app.
-export const ssr = false;
+// Prerender every route to full HTML for crawlers, unfurlers, and fast first paint;
+// VLC itself boots client-side inside onMount().
+export const ssr = true;
 export const prerender = true;

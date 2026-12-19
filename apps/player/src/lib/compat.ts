@@ -95,7 +95,7 @@ function row(s: Sample): Row {
 		format: [s.container, s.video, s.audio].filter((x) => x && x !== 'none').join(' · '),
 		file: s.file,
 		// Generated files (the everyday formats) ship with the app.
-		url: s.url ?? `/samples/${s.file}`,
+		url: s.url === '/samples/showcase.iso' ? '/samples/design-for-dreaming.iso' : (s.url ?? `/samples/${s.file}`),
 		bytes: s.bytes,
 		hasVideo: wantVideo,
 		whyBrowserCant: s.whyBrowserCant ?? '',

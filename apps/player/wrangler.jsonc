@@ -10,6 +10,6 @@
   "routes": [{ "pattern": "libvlc.lucasgelfond.online", "custom_domain": true }],
   "assets": {
     "directory": "./build",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "404-page"
   }
 }

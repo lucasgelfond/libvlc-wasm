@@ -4,6 +4,7 @@
 	import { ROWS, bySection, count, type Cell, type Row } from '$lib/compat';
 	import ColumnChart from '$lib/components/ColumnChart.svelte';
 	import SiteHeader from '$lib/components/SiteHeader.svelte';
+	import SeoHead from '$lib/components/SeoHead.svelte';
 	import RiDownload2Line from 'remixicon-svelte/icons/download-2-line';
 	import RiSearchLine from 'remixicon-svelte/icons/search-line';
 
@@ -35,7 +36,11 @@
 	const size = (b: number) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`);
 </script>
 
-<svelte:head><title>Supported formats · libvlc-wasm</title></svelte:head>
+<SeoHead
+	title="Supported formats · libvlc-wasm (MKV, AVI, WMV, RealMedia, DVD & more)"
+	description="Compatibility matrix of 94 video, audio, subtitle, disc, and chiptune formats tested in libvlc-wasm vs VLC 3, VLC 4, ffmpeg.wasm, vlc.js, Chrome, Safari, and Firefox."
+	path="/formats"
+/>
 
 {#snippet mark(v: Cell | boolean | null, label: string)}
 	{@const k = verdict(v)}
@@ -56,6 +61,13 @@
 
 	<main class="mx-auto flex min-h-svh max-w-[1400px] flex-col gap-8 px-4 py-4 sm:px-6">
 		<SiteHeader />
+
+		<section class="flex max-w-4xl flex-col gap-2">
+			<h1 class="font-display text-3xl font-semibold tracking-tight">Supported video, audio, subtitle &amp; disc formats</h1>
+			<p class="text-muted-foreground text-sm leading-relaxed">
+				<strong>libvlc-wasm</strong> passes 86 of 94 curated corpus formats (and plays 89/94 in cross-port tests), including RealMedia/RMVB, WMV/VC-1, AVI codecs, MPEG-TS with AC-3/DTS, Flash FLV, QuickTime/ProRes, DVD/Blu-ray ISOs, ASS/SSA subtitles, game video, and chiptunes — compared side-by-side against VLC 3, VLC 4, <code>ffmpeg.wasm</code>, <code>vlc.js</code>, and native browsers.
+			</p>
+		</section>
 
 		<ColumnChart items={SUMMARY.map(([label, c]) => ({ label, yes: c.yes, total: c.tested }))} unit="formats" />
 
@@ -95,7 +107,7 @@
 					</tr>
 				</thead>
 				{#each sections as s (s.key)}
-					<tbody>
+					<tbody id={s.key}>
 						<tr class="border-border border-t">
 							<th colspan={COLUMNS.length + 2} class="bg-muted/50 px-4 py-2.5 text-left">
 								<span class="font-display text-sm font-semibold">{s.title}</span>

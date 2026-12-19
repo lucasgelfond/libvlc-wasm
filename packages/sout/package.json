@@ -33,15 +33,26 @@
     "vlc",
     "libvlc",
     "wasm",
+    "webassembly",
+    "video",
+    "browser",
     "transcode",
-    "remux"
+    "transcoding",
+    "remux",
+    "mux",
+    "record",
+    "ffmpeg",
+    "x264",
+    "x265",
+    "vp8",
+    "opus"
   ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/lucasgelfond/libvlc-wasm.git",
     "directory": "packages/sout"
   },
-  "homepage": "https://github.com/lucasgelfond/libvlc-wasm#readme",
+  "homepage": "https://libvlc.lucasgelfond.online",
   "bugs": {
     "url": "https://github.com/lucasgelfond/libvlc-wasm/issues"
   },

@@ -114,8 +114,10 @@ const matrixFiles = import.meta.glob(
 );
 export const PORTS_MATRIX = Object.values(matrixFiles)[0] as
   | {
-      tools: { key: string; label: string; notes?: string; url?: string }[];
+      date?: string;
+      tools: { key: string; label: string; notes?: string; url?: string; repo?: string | null }[];
       engines: string[];
+      totals?: Record<string, Record<string, { plays: number; of: number; notMeasured?: number }>>;
       samples: {
         id: string;
         results: Record<string, Record<string, { plays: boolean; video?: boolean | null; audio?: boolean | null; note?: string | null }>>;
