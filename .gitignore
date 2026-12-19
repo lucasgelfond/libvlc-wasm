@@ -25,3 +25,6 @@ corpus/fate/
 
 # Engines built for local use only (WITH_DVDCSS=1): never committed or published.
 build/engines/
+
+# tla-ts trace files written on counterexamples
+tests/tla/Program_TTrace_*

@@ -1,12 +1,13 @@
-// Model of overlapping player.open() calls in packages/core/src/player.js:
+// Model of overlapping player.open() calls in packages/core/src/player.js
+// with the _openGen stale-mount guard + FIFO bridge.c control queue:
+//   const openGen = (this._openGen = (this._openGen ?? 0) + 1);
 //   const mrl = await this.vlc._mount(source);
+//   if (openGen !== this._openGen) { this.vlc._unmount(mrl); return this; }
 //   const previous = this._mrls;
 //   this._mrls = [mrl];
 //   await this._call('open', { s: [mrl, ...] });
 //   for (const m of previous) this.vlc._unmount(m);
-//
-// Models two concurrent open() calls (A and B) on the same Player instance,
-// plus worker.js mount tracking (mounted set vs active MRL VLC is playing).
+//   if (openGen !== this._openGen) return this;
 
 // Worker mounts state
 let mountedA = false;
@@ -18,27 +19,39 @@ let activeInVlc = "none";
 // Strict FIFO queue mirroring bridge.c's single control thread
 let openQueue: string[] = [];
 
-// Player._mrls (single string here: "none" | "A" | "B")
+// Player state
+let openGen = 0;
+let lastStarted = "none";
 let playerMrls = "none";
 
 // Two concurrent open() calls:
 // "idle" | "mounting" | "calling_open" | "unmounting" | "done"
 let aState = "idle";
+let aGen = 0;
 let aPrev = "none";
 
 let bState = "idle";
+let bGen = 0;
 let bPrev = "none";
 
 // --- Call A: player.open(A) ---
 
 export const aStartMount = () => {
   if (aState !== "idle") return;
+  openGen += 1;
+  aGen = openGen;
+  lastStarted = "A";
   aState = "mounting";
 };
 
 export const aFinishMount = () => {
   if (aState !== "mounting") return;
   mountedA = true;
+  if (aGen !== openGen) {
+    mountedA = false; // dropped stale mount
+    aState = "done";
+    return;
+  }
   aPrev = playerMrls;
   playerMrls = "A";
   openQueue.push("A");
@@ -63,12 +76,20 @@ export const aUnmountPrev = () => {
 
 export const bStartMount = () => {
   if (bState !== "idle") return;
+  openGen += 1;
+  bGen = openGen;
+  lastStarted = "B";
   bState = "mounting";
 };
 
 export const bFinishMount = () => {
   if (bState !== "mounting") return;
   mountedB = true;
+  if (bGen !== openGen) {
+    mountedB = false; // dropped stale mount
+    bState = "done";
+    return;
+  }
   bPrev = playerMrls;
   playerMrls = "B";
   openQueue.push("B");
@@ -91,15 +112,23 @@ export const bUnmountPrev = () => {
 
 // --- Invariants ---
 
-// The MRL currently active in VLC should still be mounted in the worker FS!
+// The MRL currently active in VLC is always still mounted in the worker FS
 export const activeMrlStillMounted = () => {
   if (activeInVlc === "A") return mountedA;
   if (activeInVlc === "B") return mountedB;
   return true;
 };
 
-// After both calls finish, the active MRL matches player._mrls
-export const activeMatchesPlayerMrls = () => {
+// After both calls finish, the active MRL matches player._mrls AND the latest open() wins
+export const latestOpenWins = () => {
   if (aState !== "done" || bState !== "done") return true;
-  return activeInVlc === playerMrls;
+  return activeInVlc === playerMrls && activeInVlc === lastStarted;
+};
+
+// No stale unreferenced mount leaks once both calls complete
+export const noStaleMountLeak = () => {
+  if (aState !== "done" || bState !== "done") return true;
+  if (activeInVlc === "A") return mountedA && !mountedB;
+  if (activeInVlc === "B") return mountedB && !mountedA;
+  return !mountedA && !mountedB;
 };
